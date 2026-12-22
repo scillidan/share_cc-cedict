@@ -90,37 +90,24 @@ jobs:
     - name: Install pyglossary
       run: pip install pyglossary lxml beautifulsoup4 python-idzip tqdm pyicu
 
-    - name: Convert with pyglossary and python scripts
+    - name: Build dictionaries with the shared local/Action script
       if: steps.check_new_release.outputs.should_continue == 'true'
       env:
         RELEASE_DATE: ${{ steps.get_latest_release.outputs.release_date }}
       run: |
-        filename=CC-CEDICT-${RELEASE_DATE}
-        dictname=CC-CEDICT
-        pyglossary ./cedict_ts.u8 ./_${filename}.txt --read-format=EDICT2 --read-options="colorize_tones=false" --read-options="link_references=true" --read-options="summary_alternatives=true" --write-format=Tabfile --name=${dictname}  2>&1 | tee _log_u8_to_tabfile.txt
-        python text_format.py _${filename}.txt _${filename}-formatted.txt
-        pyglossary ./_${filename}-formatted.txt ./${filename}-stardict-mergesyns --read-format=Tabfile --write-format=StardictMergeSyns --name=${dictname}
-        python html2ansi.py _${filename}-formatted.txt _${filename}-formatted-html2ansi.txt
-        pyglossary ./_${filename}-formatted-html2ansi.txt ./${filename}-sdcv --read-format=Tabfile --write-format=StardictMergeSyns --name=${dictname}
-        pyglossary ./_${filename}-formatted-html2ansi.txt ./${filename}-dictd --read-format=Tabfile --write-format=DictOrg --write-options="dictzip=true" --name=${dictname}
-        pyglossary ./_${filename}-formatted.txt ./${filename}-yomichan.zip --read-format=Tabfile --write-format=Yomichan --name=${dictname}
-        pyglossary ./_${filename}-formatted.txt ./${filename}-aard2.slob --read-format=Tabfile --write-format=Aard2Slob --name=${dictname}
-
-    - name: ZIP stardict
-      if: steps.check_new_release.outputs.should_continue == 'true'
-      run: |
-        for base in *.ifo; do
-          prefix="${base%.ifo}"
-          zip -j "${prefix}.zip" "$prefix".{ifo,dict,idx,syn} 2>/dev/null
-        done
-
-    - name: ZIP dictd
-      if: steps.check_new_release.outputs.should_continue == 'true'
-      run: |
-        for base in *.index; do
-          prefix="${base%.index}"
-          zip -j "${prefix}.zip" "$prefix".{index,dict.dz} 2>/dev/null
-        done
+        python scripts/check.py
+        pyglossary cedict_ts.u8 "_CC-CEDICT-${RELEASE_DATE}.txt" \
+          --read-format=EDICT2 \
+          --read-options=colorize_tones=false \
+          --read-options=link_references=true \
+          --read-options=summary_alternatives=true \
+          --write-format=Tabfile --name=CC-CEDICT 2>&1 | tee _log_u8_to_tabfile.txt
+        python scripts/build.py "_CC-CEDICT-${RELEASE_DATE}.txt" \
+          --version "$RELEASE_DATE" \
+          --name CC-CEDICT \
+          --prefix "CC-CEDICT-${RELEASE_DATE}" \
+          --stardict-format StardictMergeSyns \
+          --out .
 
     - name: Generate SHA256 checksums
       if: steps.check_new_release.outputs.should_continue == 'true'

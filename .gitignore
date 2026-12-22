@@ -1,3 +1,7 @@
 _*.txt
 *.u8
 *.zip
+dist/
+.venv/
+__pycache__/
+*.pyc

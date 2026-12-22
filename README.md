@@ -10,6 +10,17 @@ Data from [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cedict) under
 2. Use them in GoldenDict (StarDict format), sdcv, dictd.
 3. See preview screenshot [here](asset/).
 
+### Local build
+
+Run `just setup`, then build from an upstream source or Tabfile with `just gen`. Output defaults to `dist/`; add `--format "stardict;sdcv"` for a smaller build. Run `just check` for the same lightweight gate used by Actions.
+
+```sh
+just gen cedict_ts.u8 --version 20261222 --name CC-CEDICT --prefix CC-CEDICT-20261222 \
+  --read-format EDICT2 --read-option colorize_tones=false \
+  --read-option link_references=true --read-option summary_alternatives=true \
+  --stardict-format StardictMergeSyns
+```
+
 ### GoldenDict
 
 Not recommended used with dictionaries `Simplified to traditional Chinese` or `Traditional to simplified Chinese`. If you do, The word entry will be displayed repeatedly once.
@@ -18,11 +29,11 @@ Not recommended used with dictionaries `Simplified to traditional Chinese` or `T
 
 ```sh
 export STARDICT_DATA_DIR="<path_to_dictionaries>"
-chmod +x ./sdcv-awk.sh
+chmod +x ./bin/sdcv-awk.sh
 # Install
-ln -sfn $(pwd)/sdcv-awk.sh ~/.local/bin/sdcv-awk
+ln -sfn $(pwd)/bin/sdcv-awk.sh ~/.local/bin/sdcv-awk
 # Usage
-sdcv --color --use-dict CC-CEDICT -n <word> | sdcv-awk
+sdcv -0 -1 --color --use-dict CC-CEDICT -n <word> | sdcv-awk
 # Uninstall
 rm ~/.local/bin/sdcv-awk
 ```
@@ -49,9 +60,9 @@ sudo systemctl restart dictd.service
 ```
 
 ```sh
-chmod +x ./dictd-awk.sh
+chmod +x ./bin/dictd-awk.sh
 # Install
-ln -sfn $(pwd)/dictd-awk.sh ~/.local/bin/dictd-awk
+ln -sfn $(pwd)/bin/dictd-awk.sh ~/.local/bin/dictd-awk
 # Usage
 dict --host localhost --port 2528 --database cc-cedict -n <word> | dictd-awk
 ```
