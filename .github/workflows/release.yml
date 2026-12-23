@@ -88,7 +88,7 @@ jobs:
         python-version: "3.12"
 
     - name: Install pyglossary
-      run: pip install pyglossary lxml beautifulsoup4 python-idzip tqdm pyicu
+      run: pip install -r requirements.txt
 
     - name: Build dictionaries with the shared local/Action script
       if: steps.check_new_release.outputs.should_continue == 'true'
