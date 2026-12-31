@@ -12,7 +12,7 @@ Data from [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cedict) under
 
 ### Local build
 
-Build dependencies: `uv`, `just`, Bash, `curl`, `git`, `zip` and `unzip` (`sha256sum` is used to write `SHA256SUMS`). Python build tools come from `requirements.txt`. Static checks use development tools `hk` (2.19.0), `ruff`, `shfmt` and `shellcheck`, which are not required to build dictionaries.
+Build dependencies: `uv`, `just`, Bash, `curl`, `git`, `zip` and `unzip` (`sha256sum` is used to write `SHA256SUMS`). Python build tools come from `requirements.txt`. Static checks use development tools `hk` (2.19.0), `ruff` (0.17.8), `shfmt` (3.15.0) and `shellcheck`, which are not required to build dictionaries.
 
 `just sync` detects the current upstream release, downloads it if needed, verifies the `cedict_ts.u8` header date against the detected version, and records `download/.version` and whether that version is higher than the latest GitHub Release.
 
