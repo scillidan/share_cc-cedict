@@ -1,0 +1,1 @@
+CC-CEDICT | Published by MDBG | Community-maintained free Chinese-English dictionary | Licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/ | Referenced work: CEDICT, Copyright (C) 1997, 1998 Paul Andrew Denisowski | Source: https://www.mdbg.net/chinese/dictionary?page=cc-cedict
