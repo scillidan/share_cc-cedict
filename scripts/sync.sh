@@ -25,11 +25,10 @@ version=${expected_date//-/}
 }
 
 check_source_date() {
-	local file=$1 first_line header_date
-	IFS= read -r first_line <"$file" || true
-	header_date=$(printf '%s\n' "$first_line" | sed -n 's/^#! date=\([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\).*/\1/p')
+	local file=$1 header_date
+	header_date=$(sed -n '/^#! date=/{s/^#! date=\([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\).*/\1/p;q}' "$file")
 	[[ -n "$header_date" && "$header_date" == "$expected_date" ]] || {
-		echo "date mismatch in $(basename "$file"): expected $expected_date ($version), got '${first_line:-<empty>}'" >&2
+		echo "date mismatch in $(basename "$file"): expected $expected_date ($version), got header date '${header_date:-<none>}'" >&2
 		return 1
 	}
 }
