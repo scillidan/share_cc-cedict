@@ -12,14 +12,32 @@ Data from [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cedict) under
 
 ### Local build
 
-Run `just setup`, then build from an upstream source or Tabfile with `just gen`. Output defaults to `dist/`; add `--format "stardict;sdcv"` for a smaller build. Run `just check` for the same lightweight gate used by Actions.
+Build dependencies: `uv`, `just`, Bash, `curl`, `git`, `zip` and `unzip` (`sha256sum` is used to write `SHA256SUMS`). Python build tools come from `requirements.txt`. Static checks use development tools `hk` (2.19.0), `ruff`, `shfmt` and `shellcheck`, which are not required to build dictionaries.
+
+`just sync` detects the current upstream release, downloads it if needed, verifies the `cedict_ts.u8` header date against the detected version, and records `download/.version` and whether that version is higher than the latest GitHub Release.
 
 ```sh
-just gen cedict_ts.u8 --version 20261222 --name CC-CEDICT --prefix CC-CEDICT-20261222 \
-  --read-format EDICT2 --read-option colorize_tones=false \
-  --read-option link_references=true --read-option summary_alternatives=true \
-  --stardict-format StardictMergeSyns
+# Detect upstream version, generate HTML Tabfile and build supported formats.
+just gen
+
+# Sync and generate only the HTML Tabfile (no ANSI Tabfile, no dictionary packages).
+just gen --data
+
+# Build from the last sync cache (download/.version and data/); sync runs only if download/.version is missing.
+just gen --dist
+
+# Select formats; --format is repeatable.
+just gen --dist --format stardict --format sdcv
+
+# Run static checks and CC-CEDICT content checks.
+just check
 ```
+
+Valid `--format` values are `stardict`, `sdcv`, `dictd`, `yomichan` and `aard2`. Without `--format`, `gen`/`--dist` builds every supported format for the current platform. On Windows, aard2 is skipped by default and an explicit `--format aard2` fails. `--dist` reuses the cached `data/cc-cedict-<version>.txt`; run `just gen --data` first if that file is missing. The source version is internal sync metadata and cannot be selected on the command line; rename outputs after building if you need a different name.
+
+Release files are lowercase `cc-cedict-<version>-stardict.zip`, `-sdcv.zip`, `-dictd.zip`, `-yomichan.zip` and (non-Windows default) `-aard2.slob`, plus `SHA256SUMS` in `dist/`; intermediate Tabfiles are not release assets. StarDict and sdcv `.ifo` descriptions include `CC-CEDICT`, the internal version and `data/description.md` by default.
+
+macOS is untested; `sha256sum` is usually provided by coreutils.
 
 ### GoldenDict
 
