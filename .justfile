@@ -13,5 +13,5 @@ gen *args:
 
 [doc('run static checks and CC-CEDICT content checks')]
 check:
-    @hk check --all
+    @mise exec -- hk check --all
     @uv run scripts/check_cc_cedict.py
