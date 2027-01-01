@@ -10,31 +10,6 @@ Data from [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cedict) under
 2. Use them in GoldenDict (StarDict format), sdcv, dictd.
 3. See preview screenshot [here](asset/).
 
-### Local build
-
-Build dependencies: `uv`, `just`, Bash, `curl`, `git`, `zip` and `unzip` (`sha256sum` is used to write `SHA256SUMS`). Python build tools come from `requirements.txt`. And macOS is untested; `sha256sum` is usually provided by coreutils.
-
-```sh
-# Trust and install the mise-pinned check tools (hk, ruff, shfmt).
-mise trust
-mise install
-
-# Run static checks and content checks with the mise-pinned tools.
-just check
-
-# Detect upstream version, generate HTML Tabfile and build supported formats.
-just gen
-
-# Sync and generate only the HTML Tabfile (no ANSI Tabfile, no dictionary packages).
-just gen --data
-
-# Build from the last sync cache (download/.version and data/); sync runs only if download/.version is missing.
-just gen --dist
-
-# Select formats; --format is repeatable.
-just gen --dist --format stardict --format sdcv
-```
-
 ### GoldenDict
 
 Not recommended used with dictionaries `Simplified to traditional Chinese` or `Traditional to simplified Chinese`. If you do, The word entry will be displayed repeatedly once.
@@ -79,4 +54,29 @@ chmod +x ./bin/dictd-awk.sh
 ln -sfn $(pwd)/bin/dictd-awk.sh ~/.local/bin/dictd-awk
 # Usage
 dict --host localhost --port 2528 --database cc-cedict -n <word> | dictd-awk
+```
+
+## Local build
+
+Build dependencies: `uv`, `just`, Bash, `curl`, `git`, `zip` and `unzip` (`sha256sum` is used to write `SHA256SUMS`). Python build tools come from `requirements.txt`. And macOS is untested; `sha256sum` is usually provided by coreutils.
+
+```sh
+# Trust and install the mise-pinned check tools (hk, ruff, shfmt).
+mise trust
+mise install
+
+# Run static checks and content checks with the mise-pinned tools.
+just check
+
+# Detect upstream version, generate HTML Tabfile and build supported formats.
+just gen
+
+# Sync and generate only the HTML Tabfile (no ANSI Tabfile, no dictionary packages).
+just gen --data
+
+# Build from the last sync cache (download/.version and data/); sync runs only if download/.version is missing.
+just gen --dist
+
+# Select formats; --format is repeatable.
+just gen --dist --format stardict --format sdcv
 ```
