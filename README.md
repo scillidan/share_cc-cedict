@@ -80,4 +80,3 @@ just gen --dist
 # Select formats; --format is repeatable.
 just gen --dist --format stardict --format sdcv
 ```
-
