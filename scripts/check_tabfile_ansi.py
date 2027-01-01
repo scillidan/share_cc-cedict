@@ -147,21 +147,16 @@ def main() -> None:
     parser.add_argument(
         "html_tabfile",
         type=Path,
-        nargs="?",
-        help="optional source HTML Tabfile for full forward/inverse round-trip check",
+        help="source HTML Tabfile for full forward/inverse round-trip check",
     )
     args = parser.parse_args()
     try:
         ansi_text = read_lf(args.tabfile)
-        html_text = read_lf(args.html_tabfile) if args.html_tabfile else None
+        html_text = read_lf(args.html_tabfile)
     except (OSError, UnicodeError) as error:
         raise SystemExit(f"{error}") from error
 
-    issues = (
-        collect_issues(html_text, ansi_text)
-        if html_text is not None
-        else find_issues(ansi_text)
-    )
+    issues = collect_issues(html_text, ansi_text)
     if issues:
         raise SystemExit(format_issues(issues, args.tabfile))
     print(f"OK: {args.tabfile}")

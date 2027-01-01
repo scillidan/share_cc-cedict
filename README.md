@@ -79,4 +79,10 @@ just gen --dist
 
 # Select formats; --format is repeatable.
 just gen --dist --format stardict --format sdcv
+
+# Re-generate and check the HTML Tabfile from cached raw (catches tags missed by gen_tabfile.py).
+V=$(cat download/.version); uv run scripts/gen_tabfile.py "download/cc-cedict-$V.raw.txt" "data/cc-cedict-$V.txt" && uv run scripts/check_tabfile.py "data/cc-cedict-$V.txt"
+
+# Re-generate the ANSI Tabfile and check it plus round-trip against the HTML Tabfile (just gen --data does not check ANSI).
+uv run scripts/gen_tabfile_ansi.py "data/cc-cedict-$V.txt" "data/cc-cedict-$V-ansi.txt" && uv run scripts/check_tabfile_ansi.py "data/cc-cedict-$V-ansi.txt" "data/cc-cedict-$V.txt"
 ```
